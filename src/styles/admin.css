@@ -31,7 +31,7 @@
   font-size: 8px;
   letter-spacing: 0.36em;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;
   text-align: right;
 }
 .admin-sidebar-label,

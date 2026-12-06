@@ -31,7 +31,7 @@ export default function SiteLayout() {
           <Icon name={menu ? "close" : "menu"} />
         </button>
         <Link to="/" className="wordmark" aria-label="Refa Optical beranda">
-          refa<span>optical</span>
+          Refa<span>Optical</span>
         </Link>
         <nav
           className={`main-nav ${menu ? "is-open" : ""}`}
@@ -90,7 +90,7 @@ export default function SiteLayout() {
         <div className="footer-main">
           <div>
             <Link to="/" className="wordmark footer-wordmark">
-              refa<span>optical</span>
+              Refa<span>Optical</span>
             </Link>
             <p>
               Temukan frame yang membuat Anda merasa paling menjadi diri

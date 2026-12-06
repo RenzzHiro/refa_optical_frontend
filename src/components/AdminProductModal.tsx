@@ -19,7 +19,7 @@ const frames = ['Bulat', 'Kotak', 'Cat eye', 'Aviator', 'Rectangle'] as const
 export default function AdminProductModal({ form, setForm, saving, notice, onClose, onSubmit, editing = false }: Props) {
   return <div className="admin-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
     <section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
-      <div className="admin-modal-heading"><div><span className="admin-kicker">KATALOG REFA OPTICAL</span><h2 id="product-modal-title">{editing ? 'Edit frame / produk' : 'Tambah frame / produk'}</h2></div><button type="button" className="admin-modal-close" aria-label="Tutup" onClick={onClose}>×</button></div>
+      <div className="admin-modal-heading"><div><span className="admin-kicker">KATALOG Refa Optical</span><h2 id="product-modal-title">{editing ? 'Edit frame / produk' : 'Tambah frame / produk'}</h2></div><button type="button" className="admin-modal-close" aria-label="Tutup" onClick={onClose}>×</button></div>
       <form onSubmit={onSubmit}>
         <label className="admin-field">Nama produk<input required maxLength={180} value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Aika Round 02" /></label>
         <div className="admin-form-row">

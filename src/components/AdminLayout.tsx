@@ -19,7 +19,7 @@ export default function AdminLayout() {
   </>
   return <div className="admin-shell">
     <aside className={`admin-sidebar ${menuOpen ? 'admin-sidebar-open' : ''}`}>
-      <Link to="/admin" className="admin-wordmark" aria-label="Kembali ke dashboard Refa Optical">refa<span>optical</span></Link>
+      <Link to="/admin" className="admin-wordmark" aria-label="Kembali ke dashboard Refa Optical">Refa<span>Optical</span></Link>
       <span className="admin-sidebar-label">TOKO</span>
       <nav className="admin-nav" aria-label="Navigasi dashboard">{links}</nav>
       <div className="admin-sidebar-bottom">
