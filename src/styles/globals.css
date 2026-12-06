@@ -953,6 +953,14 @@ main {
   border-radius: 6px;
   margin: 18px 0;
 }
+.checkout-order-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.checkout-order-title {
+  display: block;
+  font-size: 13px;
+}
 .checkout-line {
   display: flex;
   justify-content: space-between;
