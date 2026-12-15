@@ -8,6 +8,21 @@ import { formatCurrency, formatDate } from '../utils/format'
 
 const paymentLabels: Record<string, string> = { pending: 'Menunggu bayar', paid: 'Dibayar', failed: 'Gagal', expired: 'Kedaluwarsa', cancelled: 'Dibatalkan' }
 const orderLabels: Record<string, string> = { awaiting_payment: 'Menunggu pembayaran', processing: 'Diproses', completed: 'Selesai', cancelled: 'Dibatalkan' }
+function visitorBucketLabel(period: VisitorPeriod, label: string) {
+  const daily = label.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  const monthly = label.match(/^(\d{4})-(\d{2})$/)
+  if (period === 'daily' && daily) {
+    const date = new Date(Date.UTC(Number(daily[1]), Number(daily[2]) - 1, Number(daily[3]), 12))
+    if (date.getUTCFullYear() === Number(daily[1]) && date.getUTCMonth() + 1 === Number(daily[2]) && date.getUTCDate() === Number(daily[3])) {
+      return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date)
+    }
+  }
+  if (period === 'monthly' && monthly && Number(monthly[2]) >= 1 && Number(monthly[2]) <= 12) {
+    const date = new Date(Date.UTC(Number(monthly[1]), Number(monthly[2]) - 1, 1, 12))
+    return new Intl.DateTimeFormat('id-ID', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(date)
+  }
+  return label || '—'
+}
 export type ProductForm = { name: string; category: 'minus' | 'fashion'; price: string; frame: Product['frame']; stock: string; image: string; description: string; gender: Gender[]; faceTypes: FaceType[]; colors: string }
 const emptyProductForm: ProductForm = { name: '', category: 'fashion', price: '', frame: 'Bulat', stock: '0', image: '', description: '', gender: ['Unisex'], faceTypes: [], colors: 'Onyx:#171717' }
 
@@ -54,8 +69,17 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     let active = true
     setVisitorError('')
+    setVisitorReport(null)
     void adminApi.getVisitorAnalytics(visitorPeriod).then(report => {
-      if (active) setVisitorReport(report)
+      if (!active) return
+      if (!report || !Array.isArray(report.points)) {
+        setVisitorError('Format statistik pengunjung tidak valid.')
+        return
+      }
+      const points = report.points
+        .filter(point => point && typeof point.label === 'string' && Number.isFinite(Number(point.visitors)))
+        .map(point => ({ label: point.label, visitors: Math.max(0, Number(point.visitors)) }))
+      setVisitorReport({ total: Math.max(0, Number(report.total) || 0), points })
     }).catch(() => {
       if (active) setVisitorError('Statistik pengunjung belum dapat dimuat.')
     })
@@ -190,7 +214,7 @@ export default function AdminDashboardPage() {
             const max = Math.max(1, ...visitorReport.points.map(item => item.visitors))
             const height = point.visitors ? Math.max(5, point.visitors / max * 100) : 2
             const showLabel = visitorPeriod !== 'daily' || index % 5 === 0 || index === visitorReport.points.length - 1
-            const label = visitorPeriod === 'daily' ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${point.label}T12:00:00Z`)) : visitorPeriod === 'monthly' ? new Intl.DateTimeFormat('id-ID', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(`${point.label}-01T12:00:00Z`)) : point.label
+            const label = visitorBucketLabel(visitorPeriod, point.label)
             return <div className="visitor-bar-item" role="listitem" key={point.label} title={`${label}: ${point.visitors} pengunjung`}><div className="visitor-bar-track"><span className="visitor-bar" style={{ height: `${height}%` }} aria-label={`${point.visitors} pengunjung`} /></div><small>{showLabel ? label : ''}</small></div>
           })}
         </div>
