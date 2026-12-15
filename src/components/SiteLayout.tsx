@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Icon from "./Icon";
+import logo from "../assets/refa-optical-logo.png";
 import { useCart } from "../stores/cart";
 import { useSession } from "../stores/session";
 export default function SiteLayout() {
@@ -31,7 +32,7 @@ export default function SiteLayout() {
           <Icon name={menu ? "close" : "menu"} />
         </button>
         <Link to="/" className="wordmark" aria-label="Refa Optical beranda">
-          Refa<span>Optical</span>
+          <img className="brand-image" src={logo} alt="" />
         </Link>
         <nav
           className={`main-nav ${menu ? "is-open" : ""}`}
@@ -89,8 +90,8 @@ export default function SiteLayout() {
       <footer className="site-footer" id="footer">
         <div className="footer-main">
           <div>
-            <Link to="/" className="wordmark footer-wordmark">
-              Refa<span>Optical</span>
+            <Link to="/" className="wordmark footer-wordmark" aria-label="Refa Optical beranda">
+              <img className="brand-image" src={logo} alt="" />
             </Link>
             <p>
               Temukan frame yang membuat Anda merasa paling menjadi diri

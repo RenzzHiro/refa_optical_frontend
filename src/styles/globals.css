@@ -69,20 +69,14 @@ img {
   background: #fff;
 }
 .wordmark {
-  font-size: 29px;
-  line-height: 1;
-  letter-spacing: -0.085em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.wordmark span {
   display: block;
-  margin-top: 4px;
-  font-size: 8px;
-  letter-spacing: 0.34em;
-  font-weight: 500;
-  text-transform: none;
-  text-align: right;
+  width: 96px;
+  flex: 0 0 auto;
+}
+.brand-image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 .main-nav {
   display: flex;
@@ -207,6 +201,7 @@ main {
   font-size: 13px;
 }
 .footer-wordmark {
+  width: 132px;
   margin-bottom: 8px;
 }
 .footer-bottom {
@@ -1186,7 +1181,7 @@ main {
     width: 36px;
   }
   .wordmark {
-    font-size: 24px;
+    width: 72px;
   }
   .main-nav {
     display: none;

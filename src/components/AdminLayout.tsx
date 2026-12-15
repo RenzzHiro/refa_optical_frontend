@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { logout } from '../api/auth'
+import logo from '../assets/refa-optical-logo.png'
 import { useSession } from '../stores/session'
 import '../styles/admin.css'
 
@@ -19,7 +20,7 @@ export default function AdminLayout() {
   </>
   return <div className="admin-shell">
     <aside className={`admin-sidebar ${menuOpen ? 'admin-sidebar-open' : ''}`}>
-      <Link to="/admin" className="admin-wordmark" aria-label="Kembali ke dashboard Refa Optical">Refa<span>Optical</span></Link>
+      <Link to="/admin" className="admin-wordmark" aria-label="Kembali ke dashboard Refa Optical"><img className="admin-brand-image" src={logo} alt="" /></Link>
       <span className="admin-sidebar-label">TOKO</span>
       <nav className="admin-nav" aria-label="Navigasi dashboard">{links}</nav>
       <div className="admin-sidebar-bottom">

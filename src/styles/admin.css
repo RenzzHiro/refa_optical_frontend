@@ -18,21 +18,15 @@
   z-index: 50;
 }
 .admin-wordmark {
-  width: max-content;
-  margin: 0 0 48px 8px;
-  font-size: 27px;
-  line-height: 0.9;
-  letter-spacing: -0.09em;
-  font-weight: 600;
-}
-.admin-wordmark span {
   display: block;
-  margin-top: 5px;
-  font-size: 8px;
-  letter-spacing: 0.36em;
-  font-weight: 500;
-  text-transform: none;
-  text-align: right;
+  width: 126px;
+  margin: 0 0 32px 8px;
+  flex: 0 0 auto;
+}
+.admin-brand-image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 .admin-sidebar-label,
 .admin-kicker {
