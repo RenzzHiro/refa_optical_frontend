@@ -12,6 +12,13 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
   timeZone: "Asia/Jakarta",
 });
+const compactDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Jakarta",
+});
 const timeFormatter = new Intl.DateTimeFormat("id-ID", {
   hour: "2-digit",
   minute: "2-digit",
@@ -91,7 +98,8 @@ export default function SiteLayout() {
         </nav>
         <div className="header-datetime" aria-label="Jam dan tanggal waktu Indonesia Barat">
           <time className="header-clock" dateTime={now.toISOString()}>{timeFormatter.format(now)} WIB</time>
-          <time className="header-date" dateTime={now.toISOString()}>{dateFormatter.format(now)}</time>
+          <time className="header-date header-date-full" dateTime={now.toISOString()}>{dateFormatter.format(now)}</time>
+          <time className="header-date header-date-compact" dateTime={now.toISOString()}>{compactDateFormatter.format(now)}</time>
         </div>
         <div className="header-actions">
           <button
