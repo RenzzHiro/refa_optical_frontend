@@ -1,13 +1,32 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import logo from "../assets/refa-optical-logo.png";
 import { useCart } from "../stores/cart";
 import { useSession } from "../stores/session";
+const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Jakarta",
+});
+const timeFormatter = new Intl.DateTimeFormat("id-ID", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+  timeZone: "Asia/Jakarta",
+});
 export default function SiteLayout() {
   const [menu, setMenu] = useState(false),
     [search, setSearch] = useState(false),
     [query, setQuery] = useState("");
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const count = useCart((s) => s.items.reduce((a, i) => a + i.quantity, 0));
   const name = useSession((s) => s.name);
   const role = useSession((s) => s.role);
@@ -45,6 +64,10 @@ export default function SiteLayout() {
             Tentang
           </a>
         </nav>
+        <div className="header-datetime" aria-label="Jam dan tanggal waktu Indonesia Barat">
+          <time className="header-clock" dateTime={now.toISOString()}>{timeFormatter.format(now)} WIB</time>
+          <time className="header-date" dateTime={now.toISOString()}>{dateFormatter.format(now)}</time>
+        </div>
         <div className="header-actions">
           <button
             className="icon-button"
