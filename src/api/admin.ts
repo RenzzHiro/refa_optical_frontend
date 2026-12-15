@@ -6,6 +6,12 @@ export type ProductInput = Omit<Product, "id"> & {
   isActive?: boolean;
 };
 export type LensInput = Omit<LensOption, "id" | "requiresPrescription"> & { id?: string };
+export type VisitorPeriod = "daily" | "monthly" | "yearly";
+export type VisitorAnalytics = {
+  period: VisitorPeriod;
+  total: number;
+  points: { label: string; visitors: number }[];
+};
 
 export const adminApi = {
   listProducts: () => request<Product[]>("/admin/products"),
@@ -59,4 +65,6 @@ export const adminApi = {
     }),
   getPrescription: (id: string) =>
     requestBlob(`/admin/orders/${encodeURIComponent(id)}/prescription`),
+  getVisitorAnalytics: (period: VisitorPeriod) =>
+    request<VisitorAnalytics>(`/admin/analytics/visitors?period=${period}`),
 };

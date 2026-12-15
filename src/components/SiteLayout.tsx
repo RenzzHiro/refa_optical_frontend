@@ -1,5 +1,6 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { request } from "../api/client";
 import Icon from "./Icon";
 import logo from "../assets/refa-optical-logo.png";
 import { useCart } from "../stores/cart";
@@ -23,6 +24,30 @@ export default function SiteLayout() {
     [search, setSearch] = useState(false),
     [query, setQuery] = useState("");
   const [now, setNow] = useState(() => new Date());
+  const location = useLocation();
+  useEffect(() => {
+    try {
+      const visitorKey = "refa-website-visitor-id";
+      const recordedKey = "refa-website-visit-day";
+      const dateParts = new Intl.DateTimeFormat("en-CA", {
+        year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Jakarta",
+      }).formatToParts(new Date());
+      const dateValues = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]));
+      const date = `${dateValues.year}-${dateValues.month}-${dateValues.day}`;
+      if (localStorage.getItem(recordedKey) === date) return;
+      let visitorId = localStorage.getItem(visitorKey);
+      if (!visitorId) {
+        visitorId = crypto.randomUUID();
+        localStorage.setItem(visitorKey, visitorId);
+      }
+      void request<{ recorded: boolean }>("/analytics/visits", {
+        method: "POST",
+        body: JSON.stringify({ visitorId }),
+      }).then(() => localStorage.setItem(recordedKey, date)).catch(() => undefined);
+    } catch {
+      // Analytics are best effort and must not interfere with store navigation.
+    }
+  }, [location.pathname]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);

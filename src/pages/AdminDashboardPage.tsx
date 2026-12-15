@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { adminApi, type ProductInput } from '../api/admin'
+import { adminApi, type ProductInput, type VisitorPeriod } from '../api/admin'
 import { ApiError } from '../api/client'
 import type { CustomerOrder, FaceType, Gender, Product } from '../types'
 import AdminProductModal from '../components/AdminProductModal'
@@ -35,6 +35,9 @@ export default function AdminDashboardPage() {
   const [saving, setSaving] = useState(false)
   const [query, setQuery] = useState('')
   const [orderFilter, setOrderFilter] = useState('')
+  const [visitorPeriod, setVisitorPeriod] = useState<VisitorPeriod>('daily')
+  const [visitorReport, setVisitorReport] = useState<{ total: number; points: { label: string; visitors: number }[] } | null>(null)
+  const [visitorError, setVisitorError] = useState('')
 
   const loadDashboard = useCallback(async () => {
     setLoading(true); setError('')
@@ -48,6 +51,16 @@ export default function AdminDashboardPage() {
   }, [])
 
   useEffect(() => { void loadDashboard() }, [loadDashboard])
+  useEffect(() => {
+    let active = true
+    setVisitorError('')
+    void adminApi.getVisitorAnalytics(visitorPeriod).then(report => {
+      if (active) setVisitorReport(report)
+    }).catch(() => {
+      if (active) setVisitorError('Statistik pengunjung belum dapat dimuat.')
+    })
+    return () => { active = false }
+  }, [visitorPeriod])
 
   const today = new Date().toDateString()
   const todayOrders = orders.filter(order => new Date(order.createdAt).toDateString() === today).length
@@ -164,6 +177,24 @@ export default function AdminDashboardPage() {
       <article className="admin-metric"><span>Menunggu pembayaran</span><strong>{loading ? '—' : unpaidOrders}</strong><small>Perlu dipantau</small><i>◷</i></article>
       <article className="admin-metric"><span>Total pembayaran</span><strong>{loading ? '—' : formatCurrency(paidRevenue)}</strong><small>Pesanan berstatus dibayar</small><i>Rp</i></article>
       <article className="admin-metric"><span>Stok menipis</span><strong>{loading ? '—' : lowStock}</strong><small>Produk dengan stok ≤ 5</small><i>!</i></article>
+    </section>
+
+    <section className="admin-panel visitor-analytics" aria-labelledby="visitor-title">
+      <div className="admin-panel-heading"><div><span className="admin-kicker">ANALITIK</span><h2 id="visitor-title">Pengunjung website</h2></div><div className="visitor-periods" role="group" aria-label="Periode statistik pengunjung">
+        {(['daily', 'monthly', 'yearly'] as const).map((period) => <button key={period} type="button" className={visitorPeriod === period ? 'is-active' : ''} aria-pressed={visitorPeriod === period} onClick={() => setVisitorPeriod(period)}>{period === 'daily' ? 'Harian' : period === 'monthly' ? 'Bulanan' : 'Tahunan'}</button>)}
+      </div></div>
+      {visitorError ? <div className="admin-empty">{visitorError}</div> : !visitorReport ? <div className="admin-loading">Memuat statistik…</div> : <>
+        <div className="visitor-total"><strong>{visitorReport.total.toLocaleString('id-ID')}</strong><span>{visitorPeriod === 'daily' ? 'kunjungan unik per hari · 30 hari terakhir' : visitorPeriod === 'monthly' ? 'pengunjung unik per bulan · 12 bulan terakhir' : 'pengunjung unik per tahun · 5 tahun terakhir'}</span></div>
+        <div className={`visitor-chart visitor-chart-${visitorPeriod}`} role="list" aria-label="Grafik pengunjung website">
+          {visitorReport.points.map((point, index) => {
+            const max = Math.max(1, ...visitorReport.points.map(item => item.visitors))
+            const height = point.visitors ? Math.max(5, point.visitors / max * 100) : 2
+            const showLabel = visitorPeriod !== 'daily' || index % 5 === 0 || index === visitorReport.points.length - 1
+            const label = visitorPeriod === 'daily' ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${point.label}T12:00:00Z`)) : visitorPeriod === 'monthly' ? new Intl.DateTimeFormat('id-ID', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(`${point.label}-01T12:00:00Z`)) : point.label
+            return <div className="visitor-bar-item" role="listitem" key={point.label} title={`${label}: ${point.visitors} pengunjung`}><div className="visitor-bar-track"><span className="visitor-bar" style={{ height: `${height}%` }} aria-label={`${point.visitors} pengunjung`} /></div><small>{showLabel ? label : ''}</small></div>
+          })}
+        </div>
+      </>}
     </section>
 
     <section className="admin-panel" id="orders">
